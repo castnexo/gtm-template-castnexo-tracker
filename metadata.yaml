@@ -1,4 +1,4 @@
 homepage: https://castnexo.com.br
 versions:
-- sha: 6049be02bf83b489dfbdc4d0c7ef3e7e7970a631
-  changeNotes: Corrige permissão das globais (setInWindow overrideExisting) — adiciona read=true em todas as 9 entries de access_globals.
+- sha: e881647efa2181287c0f226d6cb6618d1c2e8e08
+  changeNotes: Remove o campo "Eventos do dataLayer a capturar" (código morto desde o tracker v2.49 — a captura do dataLayer passou a ser universal e a global __GM_DL_EVENTS__ não é mais consumida).
