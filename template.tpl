@@ -115,20 +115,6 @@ ___TEMPLATE_PARAMETERS___
         "help": "Opcional. Liste TODOS os domínios envolvidos no vínculo cross-domain — incluindo o domínio atual onde este GTM está instalado e os demais para os quais o usuário pode navegar. A mesma lista é usada em todos os sites, de forma simétrica. Mantém o mesmo session_id quando o usuário cruza entre os domínios (ex: site institucional + loja). IMPORTANTE: o Castnexo Tracker precisa estar instalado em todos os domínios listados — sem isso o vínculo não acontece do outro lado."
       },
       {
-        "type": "SIMPLE_TABLE",
-        "name": "dlEvents",
-        "displayName": "Eventos do dataLayer a capturar",
-        "simpleTableColumns": [
-          {
-            "defaultValue": "",
-            "displayName": "Nome do evento",
-            "name": "eventName",
-            "type": "TEXT"
-          }
-        ],
-        "help": "Opcional. Eventos personalizados do dataLayer a capturar. Os eventos padrão já são capturados automaticamente — use este campo para eventos próprios do seu site (ex: lead_qualificado, orcamento_solicitado)."
-      },
-      {
         "type": "TEXT",
         "name": "sessionTimeout",
         "displayName": "Timeout de sessão, em milissegundos",
@@ -179,20 +165,6 @@ if (queryPermission('inject_script', SCRIPT_URL)) {
     }
     if (data.checkoutSrcParam) {
       setInWindow('__GM_CHECKOUT_SRC_PARAM__', data.checkoutSrcParam, true);
-    }
-  }
-
-  // Eventos do dataLayer a capturar.
-  if (data.dlEvents) {
-    const events = [];
-    for (let i = 0; i < data.dlEvents.length; i++) {
-      const name = data.dlEvents[i].eventName;
-      if (name) {
-        events.push(name);
-      }
-    }
-    if (events.length > 0) {
-      setInWindow('__GM_DL_EVENTS__', events, true);
     }
   }
 
@@ -442,45 +414,6 @@ ___WEB_PERMISSIONS___
                 "mapValue": [
                   {
                     "type": 1,
-                    "string": "__GM_DL_EVENTS__"
-                  },
-                  {
-                    "type": 8,
-                    "boolean": true
-                  },
-                  {
-                    "type": 8,
-                    "boolean": true
-                  },
-                  {
-                    "type": 8,
-                    "boolean": false
-                  }
-                ]
-              },
-              {
-                "type": 3,
-                "mapKey": [
-                  {
-                    "type": 1,
-                    "string": "key"
-                  },
-                  {
-                    "type": 1,
-                    "string": "read"
-                  },
-                  {
-                    "type": 1,
-                    "string": "write"
-                  },
-                  {
-                    "type": 1,
-                    "string": "execute"
-                  }
-                ],
-                "mapValue": [
-                  {
-                    "type": 1,
                     "string": "__GM_CROSS_DOMAIN__"
                   },
                   {
@@ -692,24 +625,6 @@ scenarios:
     assertThat(globals['__GM_CHECKOUT_DECORATOR__']).isEqualTo('false');
     assertThat(globals['__GM_LINK_COOKIE__']).isEqualTo('user_timestamp');
     assertThat(globals['__GM_CHECKOUT_SRC_PARAM__']).isEqualTo('xcod');
-- name: Captura os eventos do dataLayer informados
-  code: |-
-    const mockData = {
-      workspaceId: 'ws-teste',
-      dlEvents: [
-        {eventName: 'purchase'},
-        {eventName: 'add_to_cart'},
-        {eventName: ''}
-      ]
-    };
-    let globals = {};
-    mock('queryPermission', true);
-    mock('setInWindow', function(key, value) {
-      globals[key] = value;
-    });
-    mock('injectScript', function(url) {});
-    runCode(mockData);
-    assertThat(globals['__GM_DL_EVENTS__']).isEqualTo(['purchase', 'add_to_cart']);
 - name: Normaliza domínios cross-domain e ignora entradas vazias
   code: |-
     const mockData = {
