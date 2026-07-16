@@ -1,4 +1,4 @@
 homepage: https://castnexo.com.br
 versions:
-- sha: e881647efa2181287c0f226d6cb6618d1c2e8e08
-  changeNotes: Remove o campo "Eventos do dataLayer a capturar" (código morto desde o tracker v2.49 — a captura do dataLayer passou a ser universal e a global __GM_DL_EVENTS__ não é mais consumida).
+- sha: a0b70d70c3eeec992378c1e15a228ff9a40764c8
+  changeNotes: Adiciona o campo "Nome do DataLayer (avançado)" (dlName), que permite ler dataLayers com nome não-padrão, e os desligamentos opcionais de captura de e-commerce e do motor de deeplink. Inclui cobertura de testes para os campos novos e melhorias de usabilidade nos campos existentes (dicas de preenchimento e textos de ajuda).
