@@ -90,6 +90,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "checkoutSrcParam",
         "displayName": "Parâmetro de origem na URL do checkout",
         "simpleValueType": true,
+        "valueHint": "src",
         "help": "Usado quando a decoração está desativada. Nome do parâmetro de URL que carrega a origem. Padrão: src.",
         "enablingConditions": [
           {
@@ -119,6 +120,7 @@ ___TEMPLATE_PARAMETERS___
         "name": "sessionTimeout",
         "displayName": "Timeout de sessão, em milissegundos",
         "simpleValueType": true,
+        "valueHint": "1800000",
         "help": "Opcional. Padrão: 1800000 (30 minutos)."
       },
       {
@@ -126,13 +128,37 @@ ___TEMPLATE_PARAMETERS___
         "name": "utmTtlDays",
         "displayName": "Validade dos UTMs, em dias",
         "simpleValueType": true,
+        "valueHint": "7",
         "help": "Opcional. Padrão: 7 dias."
+      },
+      {
+        "type": "TEXT",
+        "name": "dlName",
+        "displayName": "Nome do DataLayer (avançado)",
+        "simpleValueType": true,
+        "valueHint": "dataLayerTN,meuDataLayer",
+        "help": "Opcional. Use apenas se a sua plataforma publica eventos em um dataLayer com nome não-padrão. Os mais comuns (dataLayerGTM da Nuvemshop, LIgtagDataLayer da Loja Integrada) já são lidos automaticamente — este campo cobre nomes fora dessa lista. Para mais de um, separe por vírgula. Deixe em branco para usar o padrão window.dataLayer."
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "disableEcommerce",
+        "checkboxText": "Desativar a captura de e-commerce (begin_checkout, purchase via dataLayer)",
+        "simpleValueType": true,
+        "help": "A captura de eventos de e-commerce vem ativada por padrão. Marque esta opção apenas para desativá-la — por exemplo, quando outra ferramenta já envia esses eventos."
+      },
+      {
+        "type": "CHECKBOX",
+        "name": "disableDeeplink",
+        "checkboxText": "Desativar o motor de deeplink",
+        "simpleValueType": true,
+        "help": "O motor de deeplink (captura do parâmetro ?lnk\u003d da URL para redirecionamento) vem ativado por padrão. Marque esta opção apenas para desativá-lo."
       },
       {
         "type": "CHECKBOX",
         "name": "debug",
         "checkboxText": "Ativar modo debug (logs no console do navegador)",
-        "simpleValueType": true
+        "simpleValueType": true,
+        "help": "Imprime no console do navegador o que o tracker está capturando e enviando. Use para conferir a instalação e desative depois — em produção os logs ficam visíveis a qualquer visitante que abra o console."
       }
     ]
   }
@@ -207,6 +233,24 @@ if (queryPermission('inject_script', SCRIPT_URL)) {
 
   if (data.debug) {
     setInWindow('__GM_TRACKER_DEBUG__', true, true);
+  }
+
+  // Nome de dataLayer não-padrão (ex.: Nuvemshop, Loja Integrada).
+  // Só é setado quando informado — em branco, o script usa window.dataLayer.
+  if (data.dlName) {
+    setInWindow('__GM_DL_NAME__', data.dlName, true);
+  }
+
+  // Captura de e-commerce — ativada por padrão no script.
+  // Só é desligada quando o usuário marca a opção explicitamente.
+  if (data.disableEcommerce) {
+    setInWindow('__GM_ECOMMERCE__', false, true);
+  }
+
+  // Motor de deeplink — ativado por padrão no script.
+  // Só é desligado quando o usuário marca a opção explicitamente.
+  if (data.disableDeeplink) {
+    setInWindow('__GM_DEEPLINK__', 'false', true);
   }
 
   // Injeta o loader do tracker. O loader carrega a versão ativa do script.
@@ -546,6 +590,123 @@ ___WEB_PERMISSIONS___
                     "boolean": false
                   }
                 ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "__GM_DL_NAME__"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "__GM_ECOMMERCE__"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
+              },
+              {
+                "type": 3,
+                "mapKey": [
+                  {
+                    "type": 1,
+                    "string": "key"
+                  },
+                  {
+                    "type": 1,
+                    "string": "read"
+                  },
+                  {
+                    "type": 1,
+                    "string": "write"
+                  },
+                  {
+                    "type": 1,
+                    "string": "execute"
+                  }
+                ],
+                "mapValue": [
+                  {
+                    "type": 1,
+                    "string": "__GM_DEEPLINK__"
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": true
+                  },
+                  {
+                    "type": 8,
+                    "boolean": false
+                  }
+                ]
               }
             ]
           }
@@ -664,6 +825,54 @@ scenarios:
     assertThat(globals['__GM_SESSION_TIMEOUT__']).isEqualTo(2700000);
     assertThat(globals['__GM_UTM_TTL_DAYS__']).isEqualTo(30);
     assertThat(globals['__GM_TRACKER_DEBUG__']).isEqualTo(true);
+- name: Seta o nome de dataLayer não-padrão quando informado
+  code: |-
+    const mockData = {
+      workspaceId: 'ws-teste',
+      dlName: 'dataLayerTN'
+    };
+    let globals = {};
+    mock('queryPermission', true);
+    mock('setInWindow', function(key, value) {
+      globals[key] = value;
+    });
+    mock('injectScript', function(url) {});
+    runCode(mockData);
+    assertThat(globals['__GM_DL_NAME__']).isEqualTo('dataLayerTN');
+- name: Desativa e-commerce e deeplink quando marcados
+  code: |-
+    const mockData = {
+      workspaceId: 'ws-teste',
+      disableEcommerce: true,
+      disableDeeplink: true
+    };
+    let globals = {};
+    mock('queryPermission', true);
+    mock('setInWindow', function(key, value) {
+      globals[key] = value;
+    });
+    mock('injectScript', function(url) {});
+    runCode(mockData);
+    // Tipos intencionalmente distintos: espelham o que o loader HTML produz para
+    // cada global (__GM_ECOMMERCE__ = eco !== 'false' → booleano; __GM_DEEPLINK__ =
+    // atributo cru → string). O dataAttr() do tracker faz String() em ambos.
+    assertThat(globals['__GM_ECOMMERCE__']).isEqualTo(false);
+    assertThat(globals['__GM_DEEPLINK__']).isEqualTo('false');
+- name: Mantém os padrões quando os campos opcionais ficam em branco
+  code: |-
+    const mockData = {
+      workspaceId: 'ws-teste'
+    };
+    let globals = {};
+    mock('queryPermission', true);
+    mock('setInWindow', function(key, value) {
+      globals[key] = value;
+    });
+    mock('injectScript', function(url) {});
+    runCode(mockData);
+    assertThat(globals['__GM_DL_NAME__']).isEqualTo(undefined);
+    assertThat(globals['__GM_ECOMMERCE__']).isEqualTo(undefined);
+    assertThat(globals['__GM_DEEPLINK__']).isEqualTo(undefined);
 
 
 ___NOTES___
