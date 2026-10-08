@@ -1,59 +1,61 @@
-# Castnexo Tracker — Tag do Google Tag Manager
+# Castnexo Tracker: Google Tag Manager tag
 
-Tag (Custom Template) para **Google Tag Manager Web** que instala o script de
-rastreamento do **Castnexo Tracker** no site, sem precisar colar código no
-HTML manualmente.
+A Custom Template tag for **Google Tag Manager (Web)** that installs the
+**Castnexo Tracker** script on your site, so you don't have to paste code into
+the HTML by hand.
 
-## Para que serve
+## What it does
 
-O Castnexo Tracker é uma plataforma de analytics e tracking intelligence:
-captura origem de tráfego, comportamento do usuário e conversões com
-atribuição. Este template injeta o script do tracker e configura o workspace
-diretamente pela interface do GTM.
+Castnexo Tracker is an analytics and attribution platform. It captures traffic
+source, user behavior and conversions with attribution. This template injects
+the tracker script and lets you configure the workspace from the GTM
+interface.
 
-## Pré-requisito
+## Requirements
 
-Uma conta no Castnexo com um workspace ativo. O **Workspace ID** é obtido na
-página de Instalação do painel ([castnexo.com.br](https://castnexo.com.br)).
-Sem uma conta Castnexo, o script não coleta dados.
+A Castnexo account with an active workspace. You can find the **Workspace ID**
+on the Installation page of your dashboard
+([castnexo.com.br](https://castnexo.com.br)). Without a Castnexo account, the
+script does not collect any data.
 
-## Configuração
+## Configuration
 
-| Campo | Obrigatório | Descrição |
-|-------|-------------|-----------|
-| Workspace ID | Sim | UUID do workspace no Castnexo |
-| Desativar a decoração de links de checkout | Não | A decoração (Hotmart, Kiwify e similares) vem ativada; marque para desativar |
-| Cookie de vínculo do checkout | Não | Usado quando a decoração está desativada |
-| Parâmetro de origem na URL do checkout | Não | Usado quando a decoração está desativada (padrão: `src`) |
-| Eventos do dataLayer a capturar | Não | Eventos personalizados do dataLayer (os eventos padrão já são capturados automaticamente) |
-| Domínios para vínculo cross-domain | Não | Lista de domínios envolvidos no fluxo cross-domain (mesmo cliente em domínios diferentes). Liste todos, incluindo o domínio atual. O tracker precisa estar instalado em todos os domínios listados |
-| Timeout de sessão | Não | Em milissegundos (padrão: 1800000) |
-| Validade dos UTMs | Não | Em dias (padrão: 7) |
-| Modo debug | Não | Logs no console do navegador |
+| Field | Required | Description |
+|-------|----------|-------------|
+| Workspace ID | Yes | The UUID of your Castnexo workspace |
+| Disable checkout link decoration | No | Decoration (Hotmart, Kiwify and similar platforms) is on by default. Check this box to turn it off |
+| Checkout link cookie | No | Used when decoration is off |
+| Source parameter in the checkout URL | No | Used when decoration is off (default: `src`) |
+| Cross-domain linking domains | No | Every domain in a cross-domain flow (the same visitor across different domains). List all of them, including the current one. The tracker must be installed on every listed domain |
+| Session timeout | No | In milliseconds (default: 1800000) |
+| UTM lifetime | No | In days (default: 7) |
+| DataLayer name | No | Only for platforms that push events to a dataLayer with a non-standard name. Separate multiple names with commas (default: `window.dataLayer`) |
+| Disable e-commerce capture | No | E-commerce capture (`begin_checkout` and `purchase` from the dataLayer) is on by default. Check this box to turn it off |
+| Disable the deeplink engine | No | The deeplink engine (`?lnk=` URL parameter) is on by default. Check this box to turn it off |
+| Debug mode | No | Logs in the browser console |
 
-## Permissões
+## Permissions
 
-| Permissão | Escopo |
-|-----------|--------|
-| Injects Scripts | Restrita a `https://tracker.castnexo.com.br/script/latest.js` |
-| Accesses Global Variables | Variáveis de configuração com prefixo `__GM_` (somente escrita) |
+| Permission | Scope |
+|------------|-------|
+| Injects Scripts | Limited to `https://tracker.castnexo.com.br/script/latest.js` |
+| Accesses Global Variables | Configuration variables prefixed with `__GM_`, read and write. Read access is required because `setInWindow` is called with overwrite enabled |
 
-## Privacidade e tratamento de dados
+## Privacy and data handling
 
-Este template carrega um script de **analytics** que coleta dados de
-comportamento de navegação (visualizações de página, cliques, rolagem, envios
-de formulário, dados de sessão e de dispositivo) e dados de atribuição de
-tráfego. O uso exige uma conta Castnexo e os dados são processados conforme a
-Política de Privacidade do Castnexo:
+This template loads an **analytics** script that collects browsing behavior
+data (page views, clicks, scrolling, form submissions, session and device data)
+and traffic attribution data. It requires a Castnexo account, and the data is
+processed under the Castnexo Privacy Policy:
 <https://tracker.castnexo.com.br/privacy>.
 
-O responsável pelo site deve garantir a base legal e o consentimento
-adequados antes de ativar a coleta.
+The site owner is responsible for having the proper legal basis and consent in
+place before enabling data collection.
 
-## Licença
+## License
 
-Apache License 2.0 — ver [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](LICENSE).
 
-## Autor
+## Author
 
-Desenvolvido por Vinicius Castilho — [castnexo.com.br](https://castnexo.com.br)
+Developed by Vinicius Castilho, [castnexo.com.br](https://castnexo.com.br)
