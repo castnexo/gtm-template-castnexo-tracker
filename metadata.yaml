@@ -1,4 +1,4 @@
 homepage: https://castnexo.com.br
 versions:
-- sha: a0b70d70c3eeec992378c1e15a228ff9a40764c8
-  changeNotes: Adiciona o campo "Nome do DataLayer (avançado)" (dlName), que permite ler dataLayers com nome não-padrão, e os desligamentos opcionais de captura de e-commerce e do motor de deeplink. Inclui cobertura de testes para os campos novos e melhorias de usabilidade nos campos existentes (dicas de preenchimento e textos de ajuda).
+- sha: d5cb553b7531ff5e00600617ff24459a463adde8
+  changeNotes: Initial version. Installs the Castnexo Tracker script with checkout link decoration, cross-domain linking, a custom dataLayer name, optional e-commerce and deeplink switches, and debug mode.
