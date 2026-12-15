@@ -42,7 +42,7 @@ ___TEMPLATE_PARAMETERS___
     "name": "workspaceId",
     "displayName": "Workspace ID",
     "simpleValueType": true,
-    "help": "The UUID of your Castnexo workspace. Required.",
+    "help": "The UUID of your Castnexo workspace, as shown on the Installation page (it may start with z-). Required.",
     "valueHint": "00000000-0000-0000-0000-000000000000",
     "valueValidators": [
       {
@@ -52,9 +52,9 @@ ___TEMPLATE_PARAMETERS___
       {
         "type": "REGEX",
         "args": [
-          "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          "^(z-)?[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         ],
-        "errorMessage": "The Workspace ID must be a UUID."
+        "errorMessage": "The Workspace ID must be a UUID, optionally prefixed with z-."
       }
     ]
   },
@@ -171,11 +171,36 @@ const setInWindow = require('setInWindow');
 const injectScript = require('injectScript');
 const makeNumber = require('makeNumber');
 const queryPermission = require('queryPermission');
+const getType = require('getType');
 
 const SCRIPT_URL = 'https://tracker.castnexo.com.br/script/latest.js';
 
+const HEX = '0123456789abcdefABCDEF';
+
+// The field validator does not run when the field is bound to a GTM variable, so the
+// value is checked again here: a UUID, optionally prefixed with lowercase "z-" (the
+// Zap module form). Anything else (z-z-, Z-, spaces, extra prefix or suffix) is refused.
+function isValidWorkspaceId(value) {
+  if (getType(value) !== 'string') return false;
+  let id = value;
+  if (id.indexOf('z-') === 0) id = id.substring(2);
+  if (id.length !== 36) return false;
+  for (let i = 0; i < 36; i++) {
+    const c = id.charAt(i);
+    if (i === 8 || i === 13 || i === 18 || i === 23) {
+      if (c !== '-') return false;
+    } else if (HEX.indexOf(c) === -1) {
+      return false;
+    }
+  }
+  return true;
+}
+
+if (!isValidWorkspaceId(data.workspaceId)) {
+  // Invalid Workspace ID: nothing is injected and the tag is reported as failed.
+  data.gtmOnFailure();
 // Inject the script only if the template permission allows the URL.
-if (queryPermission('inject_script', SCRIPT_URL)) {
+} else if (queryPermission('inject_script', SCRIPT_URL)) {
 
   // Workspace ID (required). Identifies the destination Castnexo account.
   setInWindow('__GM_WORKSPACE_ID__', data.workspaceId, true);
@@ -771,7 +796,7 @@ scenarios:
 - name: Disables decoration and applies the link cookie and parameter
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste',
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       disableCheckoutDecorator: true,
       linkCookie: 'user_timestamp',
       checkoutSrcParam: 'xcod'
@@ -789,7 +814,7 @@ scenarios:
 - name: Normalizes cross-domain entries and skips empty ones
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste',
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       crossDomain: [
         {domain: 'https://example.com'},
         {domain: 'http://blog.example.org/'},
@@ -810,7 +835,7 @@ scenarios:
 - name: Applies session timeout, UTM lifetime and debug
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste',
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       sessionTimeout: '2700000',
       utmTtlDays: '30',
       debug: true
@@ -828,7 +853,7 @@ scenarios:
 - name: Sets the non-standard dataLayer name when provided
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste',
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       dlName: 'dataLayerTN'
     };
     let globals = {};
@@ -842,7 +867,7 @@ scenarios:
 - name: Disables e-commerce and deeplink when checked
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste',
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
       disableEcommerce: true,
       disableDeeplink: true
     };
@@ -861,7 +886,7 @@ scenarios:
 - name: Keeps the defaults when optional fields are blank
   code: |-
     const mockData = {
-      workspaceId: 'ws-teste'
+      workspaceId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
     };
     let globals = {};
     mock('queryPermission', true);
@@ -873,6 +898,44 @@ scenarios:
     assertThat(globals['__GM_DL_NAME__']).isEqualTo(undefined);
     assertThat(globals['__GM_ECOMMERCE__']).isEqualTo(undefined);
     assertThat(globals['__GM_DEEPLINK__']).isEqualTo(undefined);
+
+- name: Accepts the z- prefixed Workspace ID (Zap module)
+  code: |-
+    let globals = {};
+    let injected = false;
+    mock('queryPermission', true);
+    mock('setInWindow', function(key, value) {
+      globals[key] = value;
+    });
+    mock('injectScript', function(url) {
+      injected = true;
+    });
+    runCode({workspaceId: 'z-a1b2c3d4-e5f6-7890-abcd-ef1234567890'});
+    assertThat(globals['__GM_WORKSPACE_ID__']).isEqualTo('z-a1b2c3d4-e5f6-7890-abcd-ef1234567890');
+    assertThat(injected).isEqualTo(true);
+- name: Refuses malformed Workspace IDs without injecting
+  code: |-
+    const bad = [
+      'z-z-a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      'Z-a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      ' a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      'a1b2c3d4-e5f6-7890-abcd-ef1234567890x',
+      'x-a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      'a1b2c3d4e5f6-7890-abcd-ef1234567890-',
+      'ws-teste',
+      ''
+    ];
+    for (let i = 0; i < bad.length; i++) {
+      let injected = false;
+      mock('queryPermission', true);
+      mock('setInWindow', function(key, value) {});
+      mock('injectScript', function(url) {
+        injected = true;
+      });
+      runCode({workspaceId: bad[i]});
+      assertThat(injected).isEqualTo(false);
+    }
+    assertApi('gtmOnFailure').wasCalled();
 
 
 ___NOTES___
